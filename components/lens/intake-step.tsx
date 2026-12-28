@@ -130,7 +130,7 @@ export function IntakeStep({ startup, focus, hasAssessment, pending, error, crit
         <p className="text-sm leading-relaxed text-secondary-foreground">
           Running the lens identifies candidate use cases, scores {criteriaCount} viability criteria, and routes gaps to Procurement, Risk and Legal.
         </p>
-        <Button onClick={onRun} disabled={pending || !startup.name.trim() || criteriaCount === 0} className="shrink-0">
+        <Button onClick={onRun} disabled={pending || !startup.name.trim() || !startup.description.trim() || criteriaCount === 0} className="shrink-0">
           {pending ? <Loader2 className="size-4 animate-spin" /> : <ScanSearch className="size-4" />}
           {pending ? 'Running lens…' : hasAssessment ? 'Re-run assessment' : 'Run assessment'}
         </Button>

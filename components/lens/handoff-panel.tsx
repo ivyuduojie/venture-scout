@@ -42,16 +42,16 @@ export function HandoffPanel({ assessment, resolvedGaps, conditions, handoff, on
     <section aria-labelledby="handoff-title" className="rounded-lg border border-border bg-card">
       <div className="flex flex-col gap-3 border-b border-border p-6 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-1">
-          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Proof of Concept gate</p>
+          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Prototype review simulation</p>
           <h2 id="handoff-title" className="text-xl font-semibold">
-            Review handoff
+            Simulated review handoff
           </h2>
         </div>
         {handoff.sentAt ? (
-          <p className="font-mono text-xs text-muted-foreground">Sent {new Date(handoff.sentAt).toLocaleString()}</p>
+          <p className="font-mono text-xs text-muted-foreground">Simulated {new Date(handoff.sentAt).toLocaleString()}</p>
         ) : (
           <Button onClick={send} className="w-fit print:hidden">
-            <Send className="size-4" /> Send to PoC review
+            <Send className="size-4" /> Simulate handoff
           </Button>
         )}
       </div>
@@ -65,7 +65,7 @@ export function HandoffPanel({ assessment, resolvedGaps, conditions, handoff, on
           )}
         >
           {allCleared ? <CheckCircle2 className="size-4" /> : <TriangleAlert className="size-4" />}
-          {allCleared ? 'All reviewers cleared. Ready to start the Proof of Concept.' : 'A reviewer raised concerns. Resolve them before the PoC can start.'}
+          {allCleared ? 'All simulated reviewers cleared. No actual approval or notification was sent.' : 'A simulated reviewer raised concerns. Formal review is outside this prototype.'}
         </div>
       ) : null}
 

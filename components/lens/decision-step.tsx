@@ -13,10 +13,10 @@ import { ListEditor, Panel, StepHeader } from './primitives'
 import { verdictCopy } from './use-case-step'
 
 export const outcomes: { value: DecisionOutcome; label: string; hint: string; tone: string }[] = [
-  { value: 'proceed', label: 'Proceed', hint: 'Send to Procurement, Risk and Legal for PoC review.', tone: 'bg-primary text-primary-foreground' },
-  { value: 'conditions', label: 'Proceed with conditions', hint: 'Send to PoC review with conditions the team will track.', tone: 'bg-accent text-accent-foreground' },
-  { value: 'diligence', label: 'More diligence required', hint: 'Too many material unknowns. Keep with Partnerships.', tone: 'bg-secondary text-secondary-foreground' },
-  { value: 'decline', label: 'Do not proceed', hint: 'Not a viable partner for the bank at this time.', tone: 'bg-destructive text-primary-foreground' },
+  { value: 'proceed', label: 'Advance', hint: 'Eligible for formal review simulation; not approval.', tone: 'bg-primary text-primary-foreground' },
+  { value: 'conditions', label: 'Advance with conditions', hint: 'Document conditions for formal review.', tone: 'bg-accent text-accent-foreground' },
+  { value: 'diligence', label: 'Hold · more diligence', hint: 'Too many material unknowns. Keep with Partnerships.', tone: 'bg-secondary text-secondary-foreground' },
+  { value: 'decline', label: 'Stop', hint: 'Not a viable partner for the bank at this time.', tone: 'bg-destructive text-primary-foreground' },
 ]
 
 type Props = {
@@ -30,11 +30,12 @@ type Props = {
   resolvedGaps: number[]
   decision: Decision | null
   handoff: Handoff
+  canAdvance: boolean
   onDecide: (decision: Decision | null) => void
   onHandoffChange: (handoff: Handoff) => void
 }
 
-export function DecisionStep({ startup, assessment, useCase, score, coverage, openGaps, partnershipGaps, resolvedGaps, decision, handoff, onDecide, onHandoffChange }: Props) {
+export function DecisionStep({ startup, assessment, useCase, score, coverage, openGaps, partnershipGaps, resolvedGaps, decision, handoff, canAdvance, onDecide, onHandoffChange }: Props) {
   const [outcome, setOutcome] = useState<DecisionOutcome | null>(decision?.outcome ?? null)
   const [useCaseTitle, setUseCaseTitle] = useState(decision?.useCase ?? (useCase ? `${useCase.businessUnit}: ${useCase.title}` : ''))
   const [conditions, setConditions] = useState<string[]>(decision?.conditions ?? [])
@@ -43,11 +44,11 @@ export function DecisionStep({ startup, assessment, useCase, score, coverage, op
 
   const needsConditions = outcome === 'conditions' || outcome === 'diligence'
   const needsUseCase = outcome === 'proceed' || outcome === 'conditions'
-  const canRecord = outcome && rationale.trim() && decidedBy.trim() && (!needsUseCase || useCaseTitle.trim())
+  const canRecord = assessment && outcome && (!needsUseCase || canAdvance) && (outcome !== 'conditions' || conditions.some(c => c.trim())) && rationale.trim() && decidedBy.trim() && (!needsUseCase || useCaseTitle.trim())
 
   function record(e: React.FormEvent) {
     e.preventDefault()
-    if (!outcome) return
+    if (!outcome || !canRecord) return
     onDecide({
       outcome,
       useCase: useCaseTitle.trim(),
@@ -66,7 +67,7 @@ export function DecisionStep({ startup, assessment, useCase, score, coverage, op
         <StepHeader
           step={5}
           title="Decision recorded"
-          description={handsOff ? 'Send the case to Procurement, Risk and Legal, then track each review until the PoC is cleared.' : 'This record captures the decision and the evidence it was based on.'}
+          description={handsOff ? 'Simulate review tracking. No messages are sent and no formal PoC approval occurs.' : 'This record captures the decision and the evidence it was based on.'}
         />
         <article className="rounded-lg border border-border bg-card">
           <div className="flex flex-col gap-4 border-b border-border p-6 md:flex-row md:items-start md:justify-between">
@@ -80,7 +81,7 @@ export function DecisionStep({ startup, assessment, useCase, score, coverage, op
           <dl className="grid gap-px border-b border-border bg-border sm:grid-cols-3">
             {[
               ['Weighted score', score === null ? '—' : `${score}/100`],
-              ['Evidence coverage', coverage === null ? '—' : `${coverage}%`],
+              ['Confidence coverage', coverage === null ? '—' : `${coverage}%`],
               ['Partner suitability', assessment ? verdictCopy[assessment.fit.verdict].label : '—'],
             ].map(([k, v]) => (
               <div key={k} className="flex flex-col gap-1 bg-card px-6 py-4">
@@ -131,19 +132,21 @@ export function DecisionStep({ startup, assessment, useCase, score, coverage, op
       <StepHeader
         step={5}
         title="Decision and handoff"
-        description="The lens informs; the partnerships team decides. A pass sends the startup to Procurement, Risk and Legal for Proof of Concept review."
+        description="The lens informs; a person decides. This records preliminary screening only. Review handoff is simulated."
       />
 
+      {!assessment ? <p role="alert" className="rounded-md border border-border bg-muted p-4 text-sm">A current assessment is required to record any decision.</p> : !canAdvance ? <p className="rounded-md border border-accent bg-accent/10 p-4 text-sm">Advance is unavailable under the illustrative policy until material blockers and evidence requirements are addressed and a use case is selected. Hold or Stop may be recorded with rationale.</p> : null}
       <fieldset className="grid gap-3 sm:grid-cols-2">
         <legend className="sr-only">Decision outcome</legend>
         {outcomes.map((o) => {
           const selected = outcome === o.value
+          const blocked = !assessment || ((o.value === 'proceed' || o.value === 'conditions') && !canAdvance)
           return (
             <label
               key={o.value}
               className={cn(
                 'flex cursor-pointer flex-col gap-1 rounded-lg border bg-card p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
-                selected ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-input',
+                selected ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-input', blocked && 'opacity-50 cursor-not-allowed',
               )}
             >
               <input
@@ -151,6 +154,7 @@ export function DecisionStep({ startup, assessment, useCase, score, coverage, op
                 name="outcome"
                 value={o.value}
                 checked={selected}
+                disabled={blocked}
                 onChange={() => {
                   setOutcome(o.value)
                   if (o.value === 'conditions') setConditions(partnershipGaps)

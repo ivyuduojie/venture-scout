@@ -42,14 +42,14 @@ export function EvidenceStep({ criteria, assessment, sources, resolvedGaps, onTo
       <StepHeader
         step={4}
         title="Review evidence and gaps"
-        description="What do we know, what is self-reported, and what still needs validation? Each gap is routed to the team best placed to close it. Tick gaps off as they are resolved."
+        description="What do we know, what is self-reported, and what still needs validation? Each gap is routed to the team best placed to close it. Mark gaps as reviewed for this simulation. Source candidates are AI-linked, not independently validated by a human."
       />
 
       <Panel
         title="Evidence ledger"
         aside={
           <p className="font-mono text-xs text-muted-foreground">
-            {counts.verified} verified · {counts.provided} provided · {counts.claimed} claimed · {counts.inferred} inferred
+            {counts.verified} independent source candidates · {counts.provided} provided · {counts.claimed} claimed · {counts.inferred} inferred
           </p>
         }
       >
@@ -75,7 +75,7 @@ export function EvidenceStep({ criteria, assessment, sources, resolvedGaps, onTo
                       className="inline-flex w-fit items-center gap-1 font-mono text-xs text-primary underline-offset-4 hover:underline"
                     >
                       {source.id} · {source.publisher}
-                      {source.date ? ` · ${source.date}` : ''}
+                      {source.date ? ` · Published ${source.date}` : ''}{source.retrievedAt ? ` · Retrieved ${source.retrievedAt.slice(0,10)}` : ''}
                       <ExternalLink aria-hidden="true" className="size-3" />
                     </a>
                   ) : null}

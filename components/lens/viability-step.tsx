@@ -22,8 +22,8 @@ export function ViabilityStep({ criteria, assessment, onCriteriaChange }: Props)
   function addCriterion(e: React.FormEvent) {
     e.preventDefault()
     const trimmed = name.trim()
-    if (!trimmed) return
-    const base = trimmed.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'criterion'
+    if (!trimmed || criteria.length >= 15) return
+    const base = trimmed.slice(0, 50).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'criterion'
     let id = base
     let n = 2
     while (criteria.some((c) => c.id === id)) id = `${base}-${n++}`
@@ -37,10 +37,11 @@ export function ViabilityStep({ criteria, assessment, onCriteriaChange }: Props)
       <StepHeader
         step={3}
         title="Evaluate viability"
-        description="Is this startup viable as a bank supplier? Scores come from the lens; weights are yours and update the overall readout instantly. New criteria are scored on the next run."
+        description="Is this startup viable as a bank supplier? Scores come from the lens. Changes to criteria or weights invalidate the assessment; refresh in intake. Unknown evidence is not a zero performance rating."
       />
 
       <ConfidenceLegend />
+      <p className="text-xs leading-relaxed text-muted-foreground">Rubric: 0 evidenced failure · 1 substantial deficiencies · 2 weak · 3 adequate with limitations · 4 strong · 5 excellent. Unknown means insufficient evidence. Weight 0 excludes a criterion.</p>
 
       <ul className="flex flex-col gap-3">
         {criteria.map((c) => {
@@ -54,8 +55,8 @@ export function ViabilityStep({ criteria, assessment, onCriteriaChange }: Props)
                 </div>
                 <div className="flex shrink-0 items-center gap-4">
                   <div className="flex flex-col items-end gap-1.5">
-                    <ScoreMeter score={r ? clampScore(r.score) : null} confidence={r?.confidence} />
-                    <span className="font-mono text-xs text-muted-foreground">{r ? `${clampScore(r.score)}/5 · ${r.confidence} conf.` : 'not assessed'}</span>
+                    <ScoreMeter score={r?.score != null ? clampScore(r.score) : null} confidence={r?.confidence} />
+                    <span className="font-mono text-xs text-muted-foreground">{r?.score != null ? `${clampScore(r.score)}/5 · ${r.confidence} conf.` : 'Unknown / not assessed'}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Label htmlFor={`weight-${c.id}`} className="sr-only">
@@ -103,13 +104,13 @@ export function ViabilityStep({ criteria, assessment, onCriteriaChange }: Props)
         <form onSubmit={addCriterion} className="flex flex-col gap-4 md:flex-row md:items-end">
           <div className="flex flex-1 flex-col gap-2">
             <Label htmlFor="new-criterion-name">Name</Label>
-            <Input id="new-criterion-name" value={name} placeholder="e.g. ESG alignment, Cloud concentration" onChange={(e) => setName(e.target.value)} />
+            <Input id="new-criterion-name" maxLength={80} value={name} placeholder="e.g. ESG alignment, Cloud concentration" onChange={(e) => setName(e.target.value)} />
           </div>
           <div className="flex flex-[2] flex-col gap-2">
             <Label htmlFor="new-criterion-description">What good looks like</Label>
             <Input id="new-criterion-description" value={description} onChange={(e) => setDescription(e.target.value)} />
           </div>
-          <Button type="submit" variant="outline" disabled={!name.trim()}>
+          <Button type="submit" variant="outline" disabled={!name.trim() || criteria.length >= 15}>
             <Plus className="size-4" /> Add criterion
           </Button>
         </form>

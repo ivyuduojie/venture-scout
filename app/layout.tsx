@@ -1,16 +1,11 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google'
 import './globals.css'
 
-const _plexSans = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'] })
-const _plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'] })
-
 export const metadata: Metadata = {
-  title: 'Startup Partner Lens — X Bank Partnerships & Innovation',
+  title: 'Venture Scout | Startup Partner Lens',
   description:
-    'Scout fintech startups, map their fit to bank use cases, evaluate viability across business, traction, technical, compliance, legal and security, and hand off to Procurement, Risk and Legal for Proof of Concept review.',
-  generator: 'v0.app',
+    'An independent portfolio prototype for evidence-informed startup screening and human decision support. Explore fictional offline cases without credentials.',
   icons: {
     icon: [
       {
@@ -43,7 +38,7 @@ export default function RootLayout({
     <html lang="en" className="bg-background">
       <body className="font-sans antialiased">
         {children}
-        {process.env.NODE_ENV === 'production' && <Analytics />}
+        {process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_ENABLE_ANALYTICS === 'true' && <Analytics />}
       </body>
     </html>
   )

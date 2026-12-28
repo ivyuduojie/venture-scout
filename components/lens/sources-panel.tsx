@@ -24,7 +24,7 @@ const kindMeta: Record<SourceKind, { label: string; icon: typeof Globe; verifies
 }
 
 const live = [
-  { id: 'website', name: 'Company website', detail: 'Home, about, security and customer pages' },
+  { id: 'website', name: 'Company website', detail: 'Manual review only; automated URL fetch disabled' },
   { id: 'sec', name: 'SEC EDGAR', detail: 'Form D private-offering filings' },
   { id: 'news', name: 'Reputable news', detail: 'TechCrunch, Reuters, American Banker, Axios and more' },
 ] as const
@@ -53,8 +53,8 @@ export function SourcesPanel({ sources, report, pending, error, canGather, onGat
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
           <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
-            Pull verifiable public records before running the lens. Evidence backed by an SEC filing or independent news is marked{' '}
-            <span className="font-medium text-foreground">verified</span> and linked; the startup&apos;s own website counts as a claim.
+            Pull verifiable public records before running the lens. Evidence linked to a filing or independent news is marked{' '}
+            <span className="font-medium text-foreground">source candidate</span> for human verification; the startup&apos;s own website counts as a claim.
           </p>
           <Button variant="outline" onClick={onGather} disabled={pending || !canGather} className="shrink-0">
             {pending ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
@@ -62,7 +62,7 @@ export function SourcesPanel({ sources, report, pending, error, canGather, onGat
           </Button>
         </div>
 
-        <ul className="grid gap-2 sm:grid-cols-3" aria-label="Connected sources">
+        <ul className="grid gap-2 sm:grid-cols-3" aria-label="Source options">
           {live.map((c) => {
             const r = report?.[c.id]
             return (
@@ -108,7 +108,7 @@ export function SourcesPanel({ sources, report, pending, error, canGather, onGat
                       </span>
                       <span>{s.publisher}</span>
                       {s.date ? <span>{s.date}</span> : null}
-                      <span className={meta.verifies ? 'text-primary' : ''}>{meta.verifies ? 'Independent' : 'Self-reported'}</span>
+                      <span className={meta.verifies ? 'text-primary' : ''}>{meta.verifies ? 'Candidate source' : 'Self-reported'}</span>
                     </p>
                     <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{s.snippet}</p>
                   </div>

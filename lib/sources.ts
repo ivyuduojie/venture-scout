@@ -21,9 +21,6 @@ const REPUTABLE_NEWS_DOMAINS = [
   'paymentsdive.com',
   'bankingdive.com',
   'pymnts.com',
-  'businesswire.com',
-  'prnewswire.com',
-  'globenewswire.com',
   'fortune.com',
   'cnbc.com',
   'businessinsider.com',
@@ -40,68 +37,6 @@ function normalizeUrl(input: string) {
   } catch {
     return null
   }
-}
-
-function decodeEntities(text: string) {
-  return text
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-}
-
-function extractPage(html: string) {
-  const title = decodeEntities(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() ?? '')
-  const description = decodeEntities(
-    html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["']/i)?.[1] ??
-      html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']*)["']/i)?.[1] ??
-      '',
-  )
-  const text = decodeEntities(
-    html
-      .replace(/<(script|style|noscript|svg|nav|footer)[\s\S]*?<\/\1>/gi, ' ')
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim(),
-  )
-  return { title, description, text }
-}
-
-async function fetchPage(url: URL) {
-  const res = await fetch(url, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; StartupPartnerLens/1.0)', Accept: 'text/html' },
-    redirect: 'follow',
-    signal: AbortSignal.timeout(8000),
-  })
-  if (!res.ok || !res.headers.get('content-type')?.includes('text/html')) return null
-  return { url: res.url, ...extractPage((await res.text()).slice(0, 400_000)) }
-}
-
-export async function collectWebsite(startup: Startup): Promise<CollectorResult> {
-  const base = normalizeUrl(startup.website)
-  if (!base) return { status: 'empty', message: 'No website provided', sources: [] }
-
-  const paths = ['/', '/about', '/security', '/customers']
-  const pages = await Promise.allSettled(paths.map((p) => fetchPage(new URL(p, base.origin))))
-  const seen = new Set<string>()
-  const sources: Draft[] = []
-  for (const page of pages) {
-    if (page.status !== 'fulfilled' || !page.value || seen.has(page.value.url)) continue
-    seen.add(page.value.url)
-    const { url, title, description, text } = page.value
-    sources.push({
-      kind: 'website',
-      title: title || url,
-      url,
-      publisher: base.hostname.replace(/^www\./, ''),
-      date: null,
-      snippet: [description, text].filter(Boolean).join(' — ').slice(0, 1500),
-    })
-  }
-  if (!sources.length) return { status: 'error', message: `Could not reach ${base.hostname}`, sources }
-  return { status: 'ok', message: `${sources.length} page${sources.length === 1 ? '' : 's'} read`, sources }
 }
 
 type EdgarHit = {
@@ -171,7 +106,12 @@ export async function collectNews(startup: Startup): Promise<CollectorResult> {
     }
     const needle = name.toLowerCase()
     const sources = results
-      .filter((r) => `${r.title} ${r.snippet}`.toLowerCase().includes(needle))
+      .filter((r) => {
+        try {
+          const hostname = new URL(r.url).hostname.replace(/^www\./, '')
+          return REPUTABLE_NEWS_DOMAINS.includes(hostname) && `${r.title} ${r.snippet}`.toLowerCase().includes(needle) && !/press release|sponsored content|paid partnership/i.test(r.title + ' ' + r.snippet)
+        } catch { return false }
+      })
       .slice(0, 8)
       .map(
         (r): Draft => ({
@@ -186,7 +126,7 @@ export async function collectNews(startup: Startup): Promise<CollectorResult> {
     if (!sources.length) return { status: 'empty', message: 'No coverage in reputable outlets', sources }
     return { status: 'ok', message: `${sources.length} article${sources.length === 1 ? '' : 's'} found`, sources }
   } catch (error) {
-    console.error('[sources] news search failed', error)
+    console.error('[sources] news search failed')
     const raw = error instanceof Error ? error.message : ''
   const message = /credit card/i.test(raw)
     ? 'News search needs AI Gateway billing enabled on your Vercel team'

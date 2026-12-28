@@ -74,7 +74,7 @@ const basisStyles = {
 export function BasisTag({ basis }: { basis: keyof typeof basisStyles }) {
   return (
     <span className={cn('inline-flex h-5 shrink-0 items-center rounded-sm border px-1.5 font-mono text-[11px] uppercase tracking-wide', basisStyles[basis])}>
-      {basis}
+      {basis === 'verified' ? 'Source candidate' : basis}
     </span>
   )
 }
@@ -83,7 +83,7 @@ const STRIPES = 'repeating-linear-gradient(135deg, var(--primary) 0 2px, transpa
 
 /** Five segments: filled count shows the score, fill texture shows evidence confidence. */
 export function ScoreMeter({ score, confidence, size = 'md' }: { score: number | null; confidence?: Level; size?: 'sm' | 'md' }) {
-  const label = score === null ? 'Not assessed' : `Score ${score} of 5, ${confidence} confidence`
+  const label = score === null ? 'Unknown / not assessed' : `Score ${score} of 5, ${confidence} confidence`
   return (
     <div role="img" aria-label={label} className="flex items-center gap-1">
       {Array.from({ length: 5 }, (_, i) => {

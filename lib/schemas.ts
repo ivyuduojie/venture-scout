@@ -30,6 +30,8 @@ export const sourceSchema = z.object({
   url: z.string().url().max(1000),
   publisher: z.string().max(120),
   date: z.string().max(40).nullable(),
+  retrievedAt: z.string().max(40).optional(),
+  proof: z.string().max(128).optional(),
   snippet: z.string().max(2000),
 })
 
@@ -52,7 +54,7 @@ export const assessmentSchema = z.object({
   criteria: z.array(
     z.object({
       criterionId: z.string().describe('Exactly the id of the criterion being scored'),
-      score: z.number().describe('Integer from 0 (no basis) to 5 (excellent)'),
+      score: z.number().int().min(0).max(5).nullable().describe('0–5 for evidence-supported performance; null if unknown or insufficient evidence'),
       confidence: level.describe('How well the score is supported by provided evidence'),
       rationale: z.string(),
       evidence: z.array(
