@@ -26,13 +26,13 @@ Select one of three fictional scenarios: **Hold** (fraud detection), **Advance**
 
 ## Screenshots
 
-![Offline intake and screening readout](docs/screenshots/demo-intake.png)
+![Offline intake and screening readout](docs/screenshots/demo-intake.jpg)
 
-![Evidence ledger](docs/screenshots/evidence-ledger.png)
+![Evidence ledger](docs/screenshots/evidence-ledger.jpg)
 
-![Human decision and simulated review](docs/screenshots/decision-handoff.png)
+![Human decision and simulated review](docs/screenshots/decision-handoff.jpg)
 
-[Case study screenshot](docs/screenshots/case-study.png) · [Mobile demo screenshot](docs/screenshots/mobile.png)
+[Case study screenshot](docs/screenshots/case-study.jpg) · [Try the responsive live demo](https://venture-scout-seven.vercel.app/)
 
 ## Product design and ownership
 
