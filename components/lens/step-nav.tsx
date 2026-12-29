@@ -6,9 +6,9 @@ import { cn } from '@/lib/utils'
 const steps = [
   { title: 'Startup intake', hint: 'Profile and evidence' },
   { title: 'Use-case fit', hint: 'Where could they fit?' },
-  { title: 'Viability', hint: 'Weighted bank criteria' },
-  { title: 'Evidence & gaps', hint: 'Routed to owner teams' },
-  { title: 'Decision & handoff', hint: 'Gate to PoC review' },
+  { title: 'Viability', hint: 'Weighted evaluation criteria' },
+  { title: 'Evidence & gaps', hint: 'Evidence and follow-up' },
+  { title: 'Decision & handoff', hint: 'Research decision and next steps' },
 ]
 
 export function StepNav({ current, completion, onSelect }: { current: number; completion: boolean[]; onSelect: (step: number) => void }) {

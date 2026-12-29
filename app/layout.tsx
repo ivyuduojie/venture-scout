@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Venture Scout | Startup Partner Lens',
+  title: 'Venture Scout | Startup Research Workspace',
   description:
     'An independent portfolio prototype for evidence-informed startup screening and human decision support. Explore fictional offline cases without credentials.',
   icons: {

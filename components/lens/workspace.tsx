@@ -149,7 +149,7 @@ export function Workspace() {
   function exportRecord() {
     if (!assessment) return
     const record = {
-      product: 'Venture Scout · Startup Partner Lens', mode, fictional: mode === 'demo',
+      product: 'Venture Scout · Startup Research Workspace', mode, fictional: mode === 'demo',
       exportedAt: new Date().toISOString(), startup, focus, criteria, assessment,
       metrics: { weightedScoreFloor: score, confidenceCoverage: coverage, unknownWeight: unknown, independentSourceCandidates: sourceCandidates },
       screening, selectedUseCase: useCase, resolvedGaps, decision, simulatedHandoff: handoff,
@@ -177,7 +177,7 @@ export function Workspace() {
               <span className="size-5 rounded-full border-2 border-primary-foreground" /><span className="absolute size-1.5 rounded-full bg-accent" />
             </span>
             <div className="min-w-0">
-              <p className="text-base font-semibold tracking-tight">Venture Scout <span className="font-normal text-muted-foreground">· Startup Partner Lens</span></p>
+              <p className="text-base font-semibold tracking-tight">Venture Scout <span className="font-normal text-muted-foreground">· Startup Research Workspace</span></p>
               <p className="truncate text-xs text-muted-foreground">{startup.name || 'New startup'}{useCase ? ` · ${useCase.businessUnit}` : ''}</p>
             </div>
           </div>

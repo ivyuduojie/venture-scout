@@ -1,6 +1,6 @@
 import type { Assessment, Criterion, Startup } from './schemas'
 
-export const BANK_NAME = 'X Bank'
+export const BANK_NAME = 'the fictional organization'
 
 export const defaultCriteria: Criterion[] = [
   { id: 'business', name: 'Business strength', description: 'Funding and runway, revenue model, leadership quality and financial durability as a bank supplier.', weight: 4 },

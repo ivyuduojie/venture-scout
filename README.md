@@ -1,4 +1,4 @@
-# Venture Scout | Startup Partner Lens
+# Venture Scout | Startup Research Workspace
 
 **An independent AI-assisted startup diligence and decision-support portfolio prototype.**
 

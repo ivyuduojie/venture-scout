@@ -5,7 +5,7 @@ type Draft = Omit<Source, 'id'>
 
 export type CollectorResult = { status: 'ok' | 'empty' | 'error'; message: string; sources: Draft[] }
 
-const SEC_USER_AGENT = 'XBank Startup Partner Lens partnerships-research@xbank.example'
+const SEC_USER_AGENT = 'Venture Scout Startup Research Workspace research@venture-scout.example'
 
 const REPUTABLE_NEWS_DOMAINS = [
   'techcrunch.com',
